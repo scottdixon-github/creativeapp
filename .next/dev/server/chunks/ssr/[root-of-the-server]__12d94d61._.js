@@ -1,0 +1,996 @@
+module.exports = [
+"[externals]/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js [external] (next/dist/compiled/next-server/app-page-turbo.runtime.dev.js, cjs)", ((__turbopack_context__, module, exports) => {
+
+const mod = __turbopack_context__.x("next/dist/compiled/next-server/app-page-turbo.runtime.dev.js", () => require("next/dist/compiled/next-server/app-page-turbo.runtime.dev.js"));
+
+module.exports = mod;
+}),
+"[project]/Desktop/creativeapp/components/SparkleEffect.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>__TURBOPACK__default__export__
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+"use client";
+;
+;
+const MAX_PARTICLES = 260;
+const PARTICLE_SPAWN_DELAY = 55; // in ms
+const TRAIL_DECAY = 0.12;
+const RING_RADIUS_RATIO = 0.32;
+const COLOR_PALETTE = [
+    {
+        hue: 18,
+        saturation: 92,
+        lightness: 65
+    },
+    {
+        hue: 32,
+        saturation: 95,
+        lightness: 68
+    },
+    {
+        hue: 52,
+        saturation: 90,
+        lightness: 60
+    },
+    {
+        hue: 128,
+        saturation: 78,
+        lightness: 63
+    },
+    {
+        hue: 185,
+        saturation: 88,
+        lightness: 64
+    },
+    {
+        hue: 210,
+        saturation: 85,
+        lightness: 62
+    },
+    {
+        hue: 265,
+        saturation: 80,
+        lightness: 70
+    },
+    {
+        hue: 305,
+        saturation: 88,
+        lightness: 68
+    },
+    {
+        hue: 330,
+        saturation: 90,
+        lightness: 68
+    }
+];
+const SparkleEffect = ()=>{
+    const containerRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const canvasRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const reflectionRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const container = containerRef.current;
+        const canvas = canvasRef.current;
+        const reflection = reflectionRef.current;
+        if (!container || !canvas || !reflection) return;
+        const ctx = canvas.getContext("2d");
+        const reflectionCtx = reflection.getContext("2d");
+        if (!ctx || !reflectionCtx) return;
+        let viewWidth = 0;
+        let viewHeight = 0;
+        let frameId = 0;
+        let lastSpawn = performance.now();
+        const particles = [];
+        const resize = ()=>{
+            const rect = container.getBoundingClientRect();
+            viewWidth = rect.width;
+            viewHeight = rect.height;
+            const dpr = window.devicePixelRatio || 1;
+            const updateCanvas = (currentCanvas, context)=>{
+                currentCanvas.width = rect.width * dpr;
+                currentCanvas.height = rect.height * dpr;
+                currentCanvas.style.width = `${rect.width}px`;
+                currentCanvas.style.height = `${rect.height}px`;
+                context.setTransform(1, 0, 0, 1, 0, 0);
+                context.scale(dpr, dpr);
+            };
+            updateCanvas(canvas, ctx);
+            updateCanvas(reflection, reflectionCtx);
+        };
+        resize();
+        const handleResize = ()=>resize();
+        window.addEventListener("resize", handleResize);
+        const observer = new ResizeObserver(()=>resize());
+        observer.observe(container);
+        const spawnParticle = ()=>{
+            if (!viewWidth || !viewHeight) return;
+            const radius = Math.min(viewWidth, viewHeight) * RING_RADIUS_RATIO;
+            const angle = Math.random() * Math.PI * 2;
+            const ringCenterX = viewWidth / 2;
+            const ringCenterY = viewHeight / 2;
+            const offsetRadius = radius + (Math.random() - 0.5) * radius * 0.35;
+            const jitter = Math.random() * 0.35 + 0.85;
+            const palette = COLOR_PALETTE[Math.floor(Math.random() * COLOR_PALETTE.length)];
+            const initialX = ringCenterX + Math.cos(angle) * offsetRadius;
+            const initialY = ringCenterY + Math.sin(angle) * offsetRadius;
+            const directionX = Math.cos(angle) * (Math.random() * 0.5 + 0.35);
+            const directionY = Math.sin(angle) * (Math.random() * 0.5 + 0.35);
+            particles.push({
+                x: initialX,
+                y: initialY,
+                vx: directionX * jitter,
+                vy: directionY * jitter,
+                size: Math.random() * 2.8 + 1.2,
+                life: 0,
+                maxLife: Math.random() * 160 + 120,
+                hue: palette.hue + Math.random() * 10 - 5,
+                saturation: palette.saturation,
+                lightness: palette.lightness,
+                accentHueShift: Math.random() * 90 - 45,
+                accentSaturationBoost: Math.random() * 12 + 4,
+                accentLightnessBoost: Math.random() * 18 + 6
+            });
+        };
+        const updateParticles = ()=>{
+            const now = performance.now();
+            if (particles.length < MAX_PARTICLES && now - lastSpawn > PARTICLE_SPAWN_DELAY) {
+                spawnParticle();
+                spawnParticle();
+                spawnParticle();
+                lastSpawn = now;
+            }
+            ctx.globalCompositeOperation = "source-over";
+            ctx.fillStyle = `rgba(0,0,0,${TRAIL_DECAY})`;
+            ctx.fillRect(0, 0, viewWidth, viewHeight);
+            reflectionCtx.globalCompositeOperation = "source-over";
+            reflectionCtx.fillStyle = `rgba(0,0,0,${TRAIL_DECAY})`;
+            reflectionCtx.fillRect(0, 0, viewWidth, viewHeight);
+            ctx.globalCompositeOperation = "lighter";
+            reflectionCtx.globalCompositeOperation = "lighter";
+            for(let i = particles.length - 1; i >= 0; i--){
+                const particle = particles[i];
+                particle.life += 1;
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.vx *= 0.995;
+                particle.vy *= 0.995;
+                const opacity = 1 - particle.life / particle.maxLife;
+                if (opacity <= 0.02 || particle.y > viewHeight + 80) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                const gradient = ctx.createRadialGradient(particle.x, particle.y, 0, particle.x, particle.y, particle.size * 4.2);
+                const innerHue = (particle.hue + particle.life * 0.25) % 360;
+                const accentHue = (particle.hue + particle.accentHueShift + 360) % 360;
+                const midHue = (particle.hue + 30) % 360;
+                const midSaturation = Math.min(100, particle.saturation + particle.accentSaturationBoost);
+                const midLightness = Math.min(90, particle.lightness + particle.accentLightnessBoost);
+                gradient.addColorStop(0, `hsla(${innerHue}, 100%, ${Math.min(96, particle.lightness + 28)}%, ${opacity})`);
+                gradient.addColorStop(0.28, `hsla(${midHue}, ${midSaturation}%, ${midLightness}%, ${opacity * 0.9})`);
+                gradient.addColorStop(0.58, `hsla(${accentHue}, ${Math.min(100, midSaturation + 6)}%, ${Math.min(94, midLightness + 8)}%, ${opacity * 0.8})`);
+                gradient.addColorStop(1, "transparent");
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+                reflectionCtx.fillStyle = gradient;
+                reflectionCtx.beginPath();
+                reflectionCtx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                reflectionCtx.fill();
+            }
+            frameId = requestAnimationFrame(updateParticles);
+        };
+        frameId = requestAnimationFrame(updateParticles);
+        return ()=>{
+            cancelAnimationFrame(frameId);
+            window.removeEventListener("resize", handleResize);
+            observer.disconnect();
+        };
+    }, []);
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        ref: containerRef,
+        className: "pointer-events-none absolute inset-0 z-0",
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("canvas", {
+                ref: canvasRef,
+                className: "absolute inset-0 h-full w-full"
+            }, void 0, false, {
+                fileName: "[project]/Desktop/creativeapp/components/SparkleEffect.tsx",
+                lineNumber: 193,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0)),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("canvas", {
+                ref: reflectionRef,
+                className: "absolute inset-0 h-full w-full opacity-45",
+                style: {
+                    transform: "scaleY(-1)",
+                    filter: "blur(12px)"
+                }
+            }, void 0, false, {
+                fileName: "[project]/Desktop/creativeapp/components/SparkleEffect.tsx",
+                lineNumber: 194,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+        ]
+    }, void 0, true, {
+        fileName: "[project]/Desktop/creativeapp/components/SparkleEffect.tsx",
+        lineNumber: 192,
+        columnNumber: 5
+    }, ("TURBOPACK compile-time value", void 0));
+};
+const __TURBOPACK__default__export__ = SparkleEffect;
+}),
+"[project]/Desktop/creativeapp/components/Hero.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>Hero
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/next/image.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/next/dist/client/app-dir/link.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$arrow$2d$right$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ArrowRight$3e$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/lucide-react/dist/esm/icons/arrow-right.js [app-ssr] (ecmascript) <export default as ArrowRight>");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/framer-motion/dist/es/render/components/motion/proxy.mjs [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$animation$2f$hooks$2f$use$2d$animation$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/framer-motion/dist/es/animation/hooks/use-animation.mjs [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$motion$2d$template$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/framer-motion/dist/es/value/use-motion-template.mjs [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$motion$2d$value$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/framer-motion/dist/es/value/use-motion-value.mjs [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$spring$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/framer-motion/dist/es/value/use-spring.mjs [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/framer-motion/dist/es/value/use-transform.mjs [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$components$2f$SparkleEffect$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/Desktop/creativeapp/components/SparkleEffect.tsx [app-ssr] (ecmascript)");
+"use client";
+;
+;
+;
+;
+;
+;
+;
+const phoneImageFiles = [
+    "/ChatGPT Image Oct 21, 2025, 12_41_43 PM.png",
+    "/CreativeSpark.png",
+    "/paxton.png",
+    "/sparkcreative.png"
+];
+const phoneImages = phoneImageFiles.map((src)=>encodeURI(src));
+const cloudLayers = [
+    {
+        id: "cloud-1",
+        top: "18%",
+        left: "-8%",
+        width: 260,
+        height: 110,
+        opacity: 0.45,
+        duration: 22
+    },
+    {
+        id: "cloud-2",
+        top: "38%",
+        left: "20%",
+        width: 220,
+        height: 90,
+        opacity: 0.35,
+        duration: 18
+    },
+    {
+        id: "cloud-3",
+        top: "55%",
+        left: "-15%",
+        width: 280,
+        height: 120,
+        opacity: 0.3,
+        duration: 26
+    },
+    {
+        id: "cloud-4",
+        top: "30%",
+        left: "45%",
+        width: 240,
+        height: 95,
+        opacity: 0.4,
+        duration: 20
+    }
+];
+const createDanceKeyframes = ()=>{
+    const steps = 3 + Math.floor(Math.random() * 3);
+    const frames = {
+        rotateZ: [
+            0
+        ],
+        rotateX: [
+            0
+        ],
+        rotateY: [
+            0
+        ],
+        x: [
+            0
+        ],
+        y: [
+            0
+        ],
+        scale: [
+            1
+        ]
+    };
+    for(let i = 0; i < steps; i++){
+        frames.rotateZ.push(Number((Math.random() * 10 - 5).toFixed(2)));
+        frames.rotateX.push(Number((Math.random() * 6 - 3).toFixed(2)));
+        frames.rotateY.push(Number((Math.random() * 8 - 4).toFixed(2)));
+        frames.x.push(Number((Math.random() * 30 - 15).toFixed(2)));
+        frames.y.push(Number((Math.random() * 30 - 15).toFixed(2)));
+        frames.scale.push(Number((1 + (Math.random() * 0.08 - 0.04)).toFixed(3)));
+    }
+    frames.rotateZ.push(0);
+    frames.rotateX.push(0);
+    frames.rotateY.push(0);
+    frames.x.push(0);
+    frames.y.push(0);
+    frames.scale.push(1);
+    return frames;
+};
+const highlights = [
+    {
+        title: "Launch Window",
+        value: "2s",
+        detail: "average cold start",
+        pulse: "41%"
+    },
+    {
+        title: "Live Regions",
+        value: "28",
+        detail: "global edge nodes",
+        pulse: "68%"
+    },
+    {
+        title: "Growth",
+        value: "+320%",
+        detail: "user engagement increase",
+        pulse: "92%"
+    }
+];
+const logoVariants = {
+    rest: {
+        rotate: 0,
+        scale: 1
+    }
+};
+function Hero() {
+    const [currentImageIndex, setCurrentImageIndex] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    const pointerX = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$motion$2d$value$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMotionValue"])(0);
+    const pointerY = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$motion$2d$value$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMotionValue"])(0);
+    const phoneDanceControls = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$animation$2f$hooks$2f$use$2d$animation$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useAnimation"])();
+    const tiltX = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$spring$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useSpring"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTransform"])(pointerY, [
+        -0.6,
+        0.6
+    ], [
+        40,
+        -40
+    ]), {
+        stiffness: 120,
+        damping: 16,
+        mass: 0.18
+    });
+    const tiltY = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$spring$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useSpring"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTransform"])(pointerX, [
+        -0.6,
+        0.6
+    ], [
+        -40,
+        40
+    ]), {
+        stiffness: 120,
+        damping: 16,
+        mass: 0.18
+    });
+    const sphereX = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$spring$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useSpring"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTransform"])(pointerX, [
+        -0.6,
+        0.6
+    ], [
+        -36,
+        36
+    ]), {
+        stiffness: 110,
+        damping: 14,
+        mass: 0.18
+    });
+    const sphereY = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$spring$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useSpring"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTransform"])(pointerY, [
+        -0.6,
+        0.6
+    ], [
+        -36,
+        36
+    ]), {
+        stiffness: 110,
+        damping: 14,
+        mass: 0.18
+    });
+    const glowX = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTransform"])(pointerX, [
+        -0.6,
+        0.6
+    ], [
+        "10%",
+        "90%"
+    ]);
+    const glowY = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTransform"])(pointerY, [
+        -0.6,
+        0.6
+    ], [
+        "10%",
+        "90%"
+    ]);
+    const globeSurface = __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$motion$2d$template$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMotionTemplate"]`radial-gradient(circle at ${glowX} ${glowY}, rgba(255,255,255,0.9), rgba(59,130,246,0.35) 35%, rgba(8,47,73,0.95) 85%), repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 2px, transparent 2px, transparent 18px), repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 18px)`;
+    const sheenGradient = __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$motion$2d$template$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMotionTemplate"]`radial-gradient(circle at ${glowX} ${glowY}, rgba(255,255,255,0.5), transparent 55%)`;
+    const orbitGlow = __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$motion$2d$template$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMotionTemplate"]`radial-gradient(circle at ${glowX} ${glowY}, rgba(56,189,248,0.35), transparent 70%)`;
+    const logoSpin = (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$spring$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useSpring"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$value$2f$use$2d$transform$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useTransform"])(pointerX, [
+        -0.6,
+        0.6
+    ], [
+        -50,
+        50
+    ]), {
+        stiffness: 150,
+        damping: 18,
+        mass: 0.18
+    });
+    const handlePointerMove = (event)=>{
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        pointerX.set(Math.max(-0.6, Math.min(0.6, x)));
+        pointerY.set(Math.max(-0.6, Math.min(0.6, y)));
+    };
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        if (phoneImages.length <= 1) {
+            return;
+        }
+        const interval = setInterval(()=>{
+            setCurrentImageIndex((prev)=>(prev + 1) % phoneImages.length);
+        }, 2500);
+        return ()=>clearInterval(interval);
+    }, []);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        let isMounted = true;
+        const loopDance = async ()=>{
+            while(isMounted){
+                const keyframes = createDanceKeyframes();
+                const duration = 4.5 + Math.random() * 3.5;
+                await phoneDanceControls.start({
+                    ...keyframes,
+                    transition: {
+                        duration,
+                        ease: "easeInOut"
+                    }
+                });
+            }
+        };
+        loopDance();
+        return ()=>{
+            isMounted = false;
+            phoneDanceControls.stop();
+        };
+    }, [
+        phoneDanceControls
+    ]);
+    const handlePointerLeave = ()=>{
+        pointerX.set(0);
+        pointerY.set(0);
+    };
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
+        className: "relative overflow-hidden bg-slate-950 text-white pt-24 pb-20 lg:pt-28",
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "pointer-events-none absolute inset-0 opacity-70",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "absolute -top-16 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-purple-600/30 blur-[160px]"
+                    }, void 0, false, {
+                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                        lineNumber: 163,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "absolute bottom-0 right-[-20%] h-[320px] w-[320px] rounded-full bg-cyan-500/20 blur-[160px]"
+                    }, void 0, false, {
+                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                        lineNumber: 164,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.12),_transparent_55%)]"
+                    }, void 0, false, {
+                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                        lineNumber: 165,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                lineNumber: 162,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "relative z-10 max-w-screen-xl px-4 mx-auto grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "order-2 lg:order-1 space-y-6",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "space-y-2",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "text-sm uppercase tracking-[0.4em] text-white/70",
+                                        children: "Creative Spark Mobile Apps"
+                                    }, void 0, false, {
+                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                        lineNumber: 171,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "text-base text-white/160"
+                                    }, void 0, false, {
+                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                        lineNumber: 174,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                lineNumber: 170,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].h1, {
+                                initial: {
+                                    opacity: 0,
+                                    y: 10
+                                },
+                                animate: {
+                                    opacity: 1,
+                                    y: 0
+                                },
+                                transition: {
+                                    duration: 0.75
+                                },
+                                className: "text-4xl font-extrabold leading-tight tracking-tight text-white md:text-5xl lg:text-6xl",
+                                children: [
+                                    "Building exciting ",
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        className: "text-transparent bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text",
+                                        children: "mobile experiences"
+                                    }, void 0, false, {
+                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                        lineNumber: 189,
+                                        columnNumber: 31
+                                    }, this),
+                                    " that feel alive."
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                lineNumber: 183,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].p, {
+                                initial: {
+                                    opacity: 0,
+                                    y: 10
+                                },
+                                animate: {
+                                    opacity: 1,
+                                    y: 0
+                                },
+                                transition: {
+                                    duration: 0.75,
+                                    delay: 0.2
+                                },
+                                className: "max-w-2xl text-lg text-slate-100/80",
+                                children: "We combine excellent interaction design with distributed product infrastructure to release apps that look forward. Leapfrog traditional launches with a toolkit crafted for creative teams."
+                            }, void 0, false, {
+                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                lineNumber: 193,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                initial: {
+                                    opacity: 0,
+                                    y: 12
+                                },
+                                animate: {
+                                    opacity: 1,
+                                    y: 0
+                                },
+                                transition: {
+                                    duration: 0.7,
+                                    delay: 0.35
+                                },
+                                className: "flex flex-col gap-4 sm:flex-row sm:items-center",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                        href: "#apps",
+                                        className: "inline-flex items-center justify-center rounded-3xl border border-transparent bg-gradient-to-r from-violet-500 to-cyan-500 px-6 py-3 text-base font-semibold text-white shadow-[0_10px_40px_rgba(50,0,255,0.35)] transition hover:scale-[1.02]",
+                                        children: [
+                                            "Explore the studio",
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$arrow$2d$right$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ArrowRight$3e$__["ArrowRight"], {
+                                                className: "w-4 h-4 ml-3"
+                                            }, void 0, false, {
+                                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                lineNumber: 213,
+                                                columnNumber: 15
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                        lineNumber: 208,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                        href: "#contact",
+                                        className: "inline-flex items-center justify-center rounded-3xl border border-white/40 bg-white/10 px-6 py-3 text-base font-semibold text-white hover:bg-white/20",
+                                        children: "Schedule a demo"
+                                    }, void 0, false, {
+                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                        lineNumber: 215,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                lineNumber: 202,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                initial: {
+                                    opacity: 0,
+                                    y: 12
+                                },
+                                animate: {
+                                    opacity: 1,
+                                    y: 0
+                                },
+                                transition: {
+                                    duration: 0.4,
+                                    delay: 0.1
+                                },
+                                className: "grid gap-4 sm:grid-cols-3",
+                                children: highlights.map((item)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "rounded-2xl border border-white/10 bg-white/5 p-4 text-sm",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                className: "text-xs uppercase tracking-[0.4em] text-white/60",
+                                                children: item.title
+                                            }, void 0, false, {
+                                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                lineNumber: 234,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                className: "text-2xl font-bold text-white",
+                                                children: item.value
+                                            }, void 0, false, {
+                                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                lineNumber: 235,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                className: "text-xs text-white/60",
+                                                children: item.detail
+                                            }, void 0, false, {
+                                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                lineNumber: 236,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, item.title, true, {
+                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                        lineNumber: 230,
+                                        columnNumber: 15
+                                    }, this))
+                            }, void 0, false, {
+                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                lineNumber: 223,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                        lineNumber: 169,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                        initial: {
+                            opacity: 0,
+                            y: 24
+                        },
+                        animate: {
+                            opacity: 1,
+                            y: 0
+                        },
+                        transition: {
+                            duration: 0.65,
+                            delay: 0.15
+                        },
+                        className: "order-1 lg:order-2 flex justify-center lg:justify-end",
+                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "relative w-full max-w-[640px]",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "pointer-events-none absolute inset-0 -z-10 rounded-full bg-[radial-gradient(circle,_rgba(59,130,246,0.55),_transparent_75%)] blur-[150px] opacity-80",
+                                    "aria-hidden": true
+                                }, void 0, false, {
+                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                    lineNumber: 248,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "pointer-events-none absolute -inset-6 -z-20 rounded-full blur-[220px] bg-[conic-gradient(from_120deg,_rgba(255,96,246,0.35),_rgba(59,130,246,0.4),_rgba(16,185,129,0.35),_rgba(255,196,45,0.3),_rgba(255,96,246,0.35))]",
+                                    "aria-hidden": true
+                                }, void 0, false, {
+                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                    lineNumber: 252,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                    className: "relative mx-auto flex h-[720px] w-[720px] items-center justify-center overflow-hidden rounded-full border border-white/15 bg-gradient-to-br from-[#050b1f]/90 via-[#0b112e]/85 to-[#070b17]/90 p-16 shadow-[0_140px_300px_rgba(15,23,42,0.85)]",
+                                    variants: logoVariants,
+                                    initial: "rest",
+                                    animate: "rest",
+                                    style: {
+                                        rotateX: tiltX,
+                                        rotateY: tiltY,
+                                        transformStyle: "preserve-3d"
+                                    },
+                                    onMouseMove: handlePointerMove,
+                                    onMouseLeave: handlePointerLeave,
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$components$2f$SparkleEffect$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {}, void 0, false, {
+                                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                            lineNumber: 265,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].span, {
+                                            className: "pointer-events-none absolute inset-4 rounded-full border",
+                                            animate: {
+                                                borderColor: [
+                                                    "rgba(248,113,113,0.7)",
+                                                    "rgba(192,132,252,0.75)",
+                                                    "rgba(251,191,36,0.75)",
+                                                    "rgba(248,113,113,0.7)"
+                                                ],
+                                                boxShadow: [
+                                                    "0 0 45px rgba(248,113,113,0.65), 0 0 120px rgba(248,113,113,0.4), inset 0 0 25px rgba(248,113,113,0.45)",
+                                                    "0 0 45px rgba(192,132,252,0.7), 0 0 120px rgba(192,132,252,0.45), inset 0 0 25px rgba(192,132,252,0.5)",
+                                                    "0 0 45px rgba(251,191,36,0.7), 0 0 120px rgba(251,191,36,0.45), inset 0 0 25px rgba(251,191,36,0.5)",
+                                                    "0 0 45px rgba(248,113,113,0.65), 0 0 120px rgba(248,113,113,0.4), inset 0 0 25px rgba(248,113,113,0.45)"
+                                                ]
+                                            },
+                                            transition: {
+                                                duration: 10,
+                                                repeat: Infinity,
+                                                ease: "linear"
+                                            },
+                                            style: {
+                                                backdropFilter: "blur(2px)"
+                                            },
+                                            "aria-hidden": true
+                                        }, void 0, false, {
+                                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                            lineNumber: 266,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            className: "pointer-events-none absolute inset-4 rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(129,140,248,0.4),_transparent_65%)] opacity-60",
+                                            "aria-hidden": true
+                                        }, void 0, false, {
+                                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                            lineNumber: 286,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "relative z-10 flex h-[520px] w-[520px] items-center justify-center rounded-full bg-gradient-to-b from-slate-950/95 via-slate-900/70 to-slate-950/95 p-16 shadow-[inset_0_-70px_125px_rgba(2,6,23,0.92),inset_0_38px_90px_rgba(148,197,255,0.32)]",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "absolute inset-6 rounded-full overflow-hidden",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "absolute inset-0 bg-gradient-to-b from-sky-300/60 via-sky-200/30 to-blue-900/40"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                            lineNumber: 289,
+                                                            columnNumber: 19
+                                                        }, this),
+                                                        cloudLayers.map((cloud)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                                                className: "absolute rounded-full bg-white mix-blend-screen blur-2xl",
+                                                                style: {
+                                                                    top: cloud.top,
+                                                                    left: cloud.left,
+                                                                    width: cloud.width,
+                                                                    height: cloud.height,
+                                                                    opacity: cloud.opacity
+                                                                },
+                                                                animate: {
+                                                                    x: [
+                                                                        "-6%",
+                                                                        "6%",
+                                                                        "-6%"
+                                                                    ],
+                                                                    y: [
+                                                                        "-2%",
+                                                                        "2%",
+                                                                        "-2%"
+                                                                    ]
+                                                                },
+                                                                transition: {
+                                                                    duration: cloud.duration,
+                                                                    repeat: Infinity,
+                                                                    ease: "easeInOut"
+                                                                }
+                                                            }, cloud.id, false, {
+                                                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                lineNumber: 291,
+                                                                columnNumber: 21
+                                                            }, this))
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                    lineNumber: 288,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    className: "pointer-events-none absolute inset-[18%] rounded-full border border-cyan-300/20 opacity-70 blur-sm",
+                                                    "aria-hidden": true
+                                                }, void 0, false, {
+                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                    lineNumber: 306,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                                    className: "relative z-20 flex",
+                                                    animate: phoneDanceControls,
+                                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                                        className: "flex h-[520px] w-[320px] items-center justify-center rounded-[56px] border border-white/25 bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-900/90 p-10 shadow-[0_85px_190px_rgba(15,23,42,0.9)]",
+                                                        style: {
+                                                            backgroundImage: globeSurface,
+                                                            x: sphereX,
+                                                            y: sphereY,
+                                                            rotateY: logoSpin,
+                                                            transformStyle: "preserve-3d"
+                                                        },
+                                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "relative h-full w-full rounded-[52px] bg-gradient-to-b from-slate-800/70 via-slate-900/80 to-black overflow-hidden",
+                                                            children: [
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                    className: "absolute inset-x-24 top-8 h-[5px] rounded-full bg-white/40",
+                                                                    "aria-hidden": true
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                    lineNumber: 319,
+                                                                    columnNumber: 23
+                                                                }, this),
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                    className: "absolute right-6 top-38 h-12 w-1 rounded-full bg-white/30",
+                                                                    "aria-hidden": true
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                    lineNumber: 320,
+                                                                    columnNumber: 23
+                                                                }, this),
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                    className: "absolute inset-8 rounded-[44px] bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.25),_transparent_65%)] opacity-60",
+                                                                    "aria-hidden": true
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                    lineNumber: 321,
+                                                                    columnNumber: 23
+                                                                }, this),
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                    className: "relative z-10 flex h-full w-full items-center justify-center p-4",
+                                                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                        className: "relative h-full w-full overflow-hidden rounded-[32px] border border-white/10 bg-black/20 shadow-inner",
+                                                                        children: phoneImages.length > 0 ? phoneImages.map((src, index)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                                                                src: src,
+                                                                                alt: `Showcase screen ${index + 1}`,
+                                                                                fill: true,
+                                                                                priority: index === 0,
+                                                                                sizes: "(max-width: 1024px) 220px, 320px",
+                                                                                className: `absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${index === currentImageIndex ? "opacity-100" : "opacity-0"}`,
+                                                                                style: {
+                                                                                    transform: "scale(0.8)",
+                                                                                    transformOrigin: "center"
+                                                                                }
+                                                                            }, src, false, {
+                                                                                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                                lineNumber: 326,
+                                                                                columnNumber: 31
+                                                                            }, this)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                            className: "flex h-full w-full items-center justify-center text-sm text-white/60",
+                                                                            children: "Preview loading"
+                                                                        }, void 0, false, {
+                                                                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                            lineNumber: 338,
+                                                                            columnNumber: 29
+                                                                        }, this)
+                                                                    }, void 0, false, {
+                                                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                        lineNumber: 323,
+                                                                        columnNumber: 25
+                                                                    }, this)
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                                    lineNumber: 322,
+                                                                    columnNumber: 23
+                                                                }, this)
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                            lineNumber: 318,
+                                                            columnNumber: 21
+                                                        }, this)
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                        lineNumber: 308,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                    lineNumber: 307,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    className: "pointer-events-none absolute inset-0 rounded-full border border-white/10 opacity-25",
+                                                    "aria-hidden": true
+                                                }, void 0, false, {
+                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                    lineNumber: 347,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$Desktop$2f$creativeapp$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    className: "pointer-events-none absolute inset-[6%] rounded-full border border-white/5 opacity-25",
+                                                    "aria-hidden": true
+                                                }, void 0, false, {
+                                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                                    lineNumber: 348,
+                                                    columnNumber: 17
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                            lineNumber: 287,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                                    lineNumber: 256,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                            lineNumber: 247,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                        lineNumber: 241,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+                lineNumber: 168,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/Desktop/creativeapp/components/Hero.tsx",
+        lineNumber: 161,
+        columnNumber: 5
+    }, this);
+}
+}),
+];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__12d94d61._.js.map

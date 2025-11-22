@@ -1,0 +1,3 @@
+module.exports=[2158,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(43309);a.n(d("[project]/Desktop/creativeapp/node_modules/next/dist/client/components/builtin/global-error.js <module evaluation>"))},79896,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(43309);a.n(d("[project]/Desktop/creativeapp/node_modules/next/dist/client/components/builtin/global-error.js"))},65309,a=>{"use strict";a.i(2158);var b=a.i(79896);a.n(b)}];
+
+//# sourceMappingURL=e4f4c_next_dist_client_components_builtin_global-error_a1831e0d.js.map
